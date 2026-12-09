@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5478 // PERFECT PLAY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="noise"></div>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">◎</span><span>5478<span class="muted">//</span>CORE</span></div>
+      <div class="system-state"><span class="pulse"></span> SYSTEM ONLINE <span class="divider">|</span> v1.0.0</div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">NEURAL GAME ENGINE / 001</p>
+        <h1>零和博弈<span class="accent">。</span><br><span class="outline">完美運算。</span></h1>
+        <p class="lede">所有可能局面皆已被解析。<br>你可以戰勝人類，但無法戰勝邏輯。</p>
+      </div>
+      <div class="hero-readout"><span>ANALYSIS DEPTH</span><strong>∞</strong><small>FULL STATE SPACE</small></div>
+    </section>
+
+    <section class="game-layout">
+      <div class="board-panel panel">
+        <div class="panel-head"><span>LIVE BOARD / <b id="turnLabel">YOUR TURN</b></span><span id="roundLabel">ROUND 01</span></div>
+        <div class="board-wrap">
+          <div class="corner corner-tl"></div><div class="corner corner-tr"></div><div class="corner corner-bl"></div><div class="corner corner-br"></div>
+          <div id="board" class="board" aria-label="圈圈叉叉棋盤"></div>
+        </div>
+        <div class="board-footer"><span><i class="dot cyan"></i> YOU / X</span><span><i class="dot magenta"></i> CORE / O</span><span id="statusText">WAITING FOR INPUT</span></div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="panel stat-card">
+          <div class="panel-head"><span>CORE DIAGNOSTICS</span><span class="live-tag">LIVE</span></div>
+          <div class="diagnostic-main"><div class="ring"><span id="winRate">100</span><small>%</small></div><div><span class="label">PLAYER SAFETY</span><strong id="safetyText">GUARANTEED</strong><p>本局不會輸<br>最佳結果：平手或勝利</p></div></div>
+          <div class="metrics"><div><span>STATE SPACE</span><strong>5,478</strong></div><div><span>STATES CHECKED</span><strong id="statesChecked">0</strong></div><div><span>LATENCY</span><strong id="latency">0<span> ms</span></strong></div></div>
+        </div>
+        <div class="panel feed-card">
+          <div class="panel-head"><span>DECISION FEED</span><span class="tiny-cursor">_</span></div>
+          <div id="feed" class="feed"><p><time>00:00:00</time><span>CORE initialized.</span></p><p><time>00:00:00</time><span>5478 states indexed.</span></p><p><time>00:00:01</time><span>Awaiting player input<span class="blink">▋</span></span></p></div>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="bottom-bar"><button id="resetBtn">↻ NEW SIMULATION</button><span>MINIMAX / ALPHA-BETA / NO RANDOMNESS</span><span class="footer-right">© 5478 CORE SYSTEMS</span></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
