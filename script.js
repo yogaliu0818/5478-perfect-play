@@ -5,8 +5,11 @@ const feedEl = document.querySelector('#feed');
 const checkedEl = document.querySelector('#statesChecked');
 const latencyEl = document.querySelector('#latency');
 const roundLabel = document.querySelector('#roundLabel');
+const resultOverlay = document.querySelector('#resultOverlay');
+const resultTitle = document.querySelector('#resultTitle');
+const resultDetail = document.querySelector('#resultDetail');
 const WIN_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-let board, gameOver, round = 1, statesChecked = 0;
+let board, gameOver, round = 1, statesChecked = 0, playerStarts = true, coreThinking = false;
 
 function result(state) {
   for (const line of WIN_LINES) {
@@ -57,19 +60,26 @@ function render() {
 
 function finish(outcome) {
   gameOver = true; outcome.line.forEach(i => boardEl.children[i]?.classList.add('win-cell'));
-  if (outcome.winner === 'x') { turnLabel.textContent = 'YOU WIN'; statusText.textContent = 'ANOMALY DETECTED / HUMAN VICTORY'; addFeed('Player found a winning line.'); }
-  else if (outcome.winner === 'o') { turnLabel.textContent = 'CORE WINS'; statusText.textContent = 'OPTIMAL LINE EXECUTED'; addFeed('Core secured the optimal result.'); }
-  else { turnLabel.textContent = 'DRAW / PERFECT'; statusText.textContent = 'NO WINNER / LOGIC HOLDS'; addFeed('No winning line. Perfect equilibrium.'); }
+  if (outcome.winner === 'x') { turnLabel.textContent = 'YOU WIN'; statusText.textContent = 'ANOMALY DETECTED / HUMAN VICTORY'; resultTitle.textContent = '你獲勝'; resultDetail.textContent = '人類突破了核心預測'; addFeed('Player found a winning line.'); }
+  else if (outcome.winner === 'o') { turnLabel.textContent = 'CORE WINS'; statusText.textContent = 'OPTIMAL LINE EXECUTED'; resultTitle.textContent = '核心獲勝'; resultDetail.textContent = '最佳路徑已完成'; addFeed('Core secured the optimal result.'); }
+  else { turnLabel.textContent = 'DRAW / PERFECT'; statusText.textContent = 'NO WINNER / LOGIC HOLDS'; resultTitle.textContent = '平局'; resultDetail.textContent = '完美防守，沒有勝負'; addFeed('No winning line. Perfect equilibrium.'); }
+  resultOverlay.hidden = false;
 }
 
 function onPlayerMove(event) {
-  const index = Number(event.currentTarget.dataset.index); if (gameOver || board[index]) return;
+  const index = Number(event.currentTarget.dataset.index); if (gameOver || coreThinking || board[index]) return;
   board[index] = 'x'; render(); addFeed(`Input accepted at node ${String(index + 1).padStart(2, '0')}.`);
   let outcome = result(board); if (outcome) return finish(outcome);
-  turnLabel.textContent = 'CORE ANALYZING'; statusText.textContent = 'SEARCHING STATE SPACE...';
-  const start = performance.now(); statesChecked = 0;
-  setTimeout(() => { const move = bestMove(); if (move >= 0) board[move] = 'o'; latencyEl.innerHTML = `${Math.round(performance.now() - start)}<span> ms</span>`; render(); addFeed(`Optimal response selected: node ${String(move + 1).padStart(2, '0')}.`); outcome = result(board); if (outcome) finish(outcome); else { turnLabel.textContent = 'YOUR TURN'; statusText.textContent = 'WAITING FOR INPUT'; } }, 260);
+  playCoreTurn();
 }
 
-function reset() { board = Array(9).fill(''); gameOver = false; statesChecked = 0; roundLabel.textContent = `ROUND ${String(round++).padStart(2, '0')}`; turnLabel.textContent = 'YOUR TURN'; statusText.textContent = 'WAITING FOR INPUT'; feedEl.innerHTML = '<p><time>00:00:00</time><span>CORE ready. Make your move.</span></p>'; render(); }
+function playCoreTurn() {
+  coreThinking = true; turnLabel.textContent = 'CORE ANALYZING'; statusText.textContent = 'SEARCHING STATE SPACE...';
+  const start = performance.now(); statesChecked = 0;
+  setTimeout(() => { const move = bestMove(); if (move >= 0) board[move] = 'o'; latencyEl.innerHTML = `${Math.round(performance.now() - start)}<span> ms</span>`; render(); addFeed(`Optimal response selected: node ${String(move + 1).padStart(2, '0')}.`); const outcome = result(board); coreThinking = false; if (outcome) finish(outcome); else { turnLabel.textContent = 'YOUR TURN'; statusText.textContent = 'WAITING FOR INPUT'; } }, 260);
+}
+
+function reset() { board = Array(9).fill(''); gameOver = false; coreThinking = false; statesChecked = 0; resultOverlay.hidden = true; roundLabel.textContent = `ROUND ${String(round++).padStart(2, '0')}`; turnLabel.textContent = playerStarts ? 'YOUR TURN' : 'CORE TURN'; statusText.textContent = playerStarts ? 'WAITING FOR INPUT' : 'CORE INITIALIZING'; feedEl.innerHTML = `<p><time>00:00:00</time><span>${playerStarts ? 'CORE ready. Make your move.' : 'Core selected first move.'}</span></p>`; render(); if (!playerStarts) playCoreTurn(); }
 document.querySelector('#resetBtn').addEventListener('click', reset); reset();
+document.querySelector('#overlayReset').addEventListener('click', reset);
+document.querySelectorAll('.mode-btn').forEach(button => button.addEventListener('click', () => { playerStarts = button.dataset.start === 'player'; document.querySelectorAll('.mode-btn').forEach(item => item.classList.toggle('active', item === button)); reset(); }));

@@ -29,9 +29,20 @@
     <section class="game-layout">
       <div class="board-panel panel">
         <div class="panel-head"><span>LIVE BOARD / <b id="turnLabel">YOUR TURN</b></span><span id="roundLabel">ROUND 01</span></div>
+        <div class="mode-controls" aria-label="選擇先手">
+          <span class="mode-label">WHO STARTS</span>
+          <button class="mode-btn active" data-start="player">PLAYER / X</button>
+          <button class="mode-btn" data-start="core">CORE / O</button>
+        </div>
         <div class="board-wrap">
           <div class="corner corner-tl"></div><div class="corner corner-tr"></div><div class="corner corner-bl"></div><div class="corner corner-br"></div>
           <div id="board" class="board" aria-label="圈圈叉叉棋盤"></div>
+          <div id="resultOverlay" class="result-overlay" hidden>
+            <div class="result-kicker">SIMULATION COMPLETE</div>
+            <div id="resultTitle" class="result-title">平局</div>
+            <div id="resultDetail" class="result-detail">完美防守，沒有勝負</div>
+            <button id="overlayReset" class="overlay-reset">↻ PLAY AGAIN</button>
+          </div>
         </div>
         <div class="board-footer"><span><i class="dot cyan"></i> YOU / X</span><span><i class="dot magenta"></i> CORE / O</span><span id="statusText">WAITING FOR INPUT</span></div>
       </div>
